@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>User Management</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="sidebar">
+  <h2>AIMS</h2>
+  <a href="dashboard.html">Dashboard</a>
+  <a href="profile.html">My Profile</a>
+  <a href="assets.html">Assets</a>
+  <a href="users.html">Users</a>
+  <a href="departments.html">Departments</a>
+  <a href="issuance.html">Issuance</a>
+  <a href="returns.html">Returns</a>
+  <a href="maintenance.html">Maintenance</a>
+  <a href="reports.html">Reports</a>
+  <a href="audit.html">Audit Trail</a>
+  <div class="user-info" id="currentUserInfo"></div>
+  <button onclick="logout()">Logout</button>
+</div>
+<div class="main-content"><h1>User Management</h1><div id="messageBox" class="message"></div>
+  <div class="form-box"><div class="form-grid">
+    <input type="text" id="userName" placeholder="Full Name"><input type="email" id="userEmail" placeholder="Email"><input type="password" id="userPassword" placeholder="Password">
+    <select id="userRole"><option>Admin</option><option>User</option></select><select id="userDepartment"></select><button onclick="addUser()">Add User</button>
+  </div></div>
+  <table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Department</th><th>Action</th></tr></thead><tbody id="userTable"></tbody></table>
+</div><script src="app.js"></script></body></html>

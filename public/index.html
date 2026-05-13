@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIMS Login / Register</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="login-box wide-login">
+    <h1>AIMS</h1>
+    <p>Asset & Inventory Management System</p>
+
+    <div class="auth-tabs">
+      <button id="loginTab" class="tab active" onclick="showAuthForm('login')">Login</button>
+      <button id="registerTab" class="tab" onclick="showAuthForm('register')">Register</button>
+    </div>
+
+    <div id="loginForm">
+      <input type="email" id="loginEmail" placeholder="Email" value="admin@aims.com">
+      <div class="password-wrapper">
+        <input type="password" id="loginPassword" placeholder="Password" value="admin123">
+        <button type="button" class="toggle-password" onclick="togglePassword('loginPassword', this)">Show</button>
+      </div>
+      <button onclick="login()">Login</button>
+      <p class="note">Default admin account is created automatically after first server start.</p>
+    </div>
+
+    <div id="registerForm" class="hidden">
+      <input type="text" id="registerName" placeholder="Full Name">
+      <input type="email" id="registerEmail" placeholder="Email">
+      <div class="password-wrapper">
+        <input type="password" id="registerPassword" placeholder="Password (minimum 6 characters)">
+        <button type="button" class="toggle-password" onclick="togglePassword('registerPassword', this)">Show</button>
+      </div>
+      <input type="text" id="registerDepartment" placeholder="Department (optional)">
+      <button onclick="register()">Create Account</button>
+      <p class="note">New registered accounts are saved as User accounts with limited access.</p>
+    </div>
+
+    <div id="messageBox" class="message"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

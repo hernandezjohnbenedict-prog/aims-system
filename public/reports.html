@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Reports</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="sidebar">
+  <h2>AIMS</h2>
+  <a href="dashboard.html">Dashboard</a>
+  <a href="profile.html">My Profile</a>
+  <a href="assets.html">Assets</a>
+  <a href="users.html">Users</a>
+  <a href="departments.html">Departments</a>
+  <a href="issuance.html">Issuance</a>
+  <a href="returns.html">Returns</a>
+  <a href="maintenance.html">Maintenance</a>
+  <a href="reports.html">Reports</a>
+  <a href="audit.html">Audit Trail</a>
+  <div class="user-info" id="currentUserInfo"></div>
+  <button onclick="logout()">Logout</button>
+</div>
+<div class="main-content"><h1>Reports</h1><div id="messageBox" class="message"></div>
+  <div class="cards"><div class="card"><h3>Total Users</h3><p id="totalUsers">0</p></div><div class="card"><h3>Departments</h3><p id="totalDepartments">0</p></div><div class="card"><h3>Assets</h3><p id="totalAssets">0</p></div><div class="card"><h3>Issuance</h3><p id="totalIssuance">0</p></div><div class="card"><h3>Returns</h3><p id="totalReturns">0</p></div><div class="card"><h3>Maintenance</h3><p id="totalMaintenance">0</p></div></div>
+  <button onclick="generateReports()">Generate Reports</button><h2>Asset Status Summary</h2><table><thead><tr><th>Status</th><th>Total</th></tr></thead><tbody id="statusReport"></tbody></table>
+</div><script src="app.js"></script></body></html>

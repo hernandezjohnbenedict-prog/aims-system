@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>AIMS Dashboard</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="sidebar">
+  <h2>AIMS</h2>
+  <a href="dashboard.html">Dashboard</a>
+  <a href="profile.html">My Profile</a>
+  <a href="assets.html">Assets</a>
+  <a href="users.html">Users</a>
+  <a href="departments.html">Departments</a>
+  <a href="issuance.html">Issuance</a>
+  <a href="returns.html">Returns</a>
+  <a href="maintenance.html">Maintenance</a>
+  <a href="reports.html">Reports</a>
+  <a href="audit.html">Audit Trail</a>
+  <div class="user-info" id="currentUserInfo"></div>
+  <button onclick="logout()">Logout</button>
+</div>
+<div class="main-content"><h1>Dashboard</h1><div id="messageBox" class="message"></div>
+  <div class="cards">
+    <div class="card"><h3>Total Assets</h3><p id="dashboardAssets">0</p></div>
+    <div class="card"><h3>Issued Assets</h3><p id="dashboardIssued">0</p></div>
+    <div class="card"><h3>Maintenance</h3><p id="dashboardMaintenance">0</p></div>
+    <div class="card"><h3>Total Users</h3><p id="dashboardUsers">0</p></div>
+  </div>
+  <h2>Notifications</h2><ul id="notificationList"></ul>
+</div><script src="app.js"></script></body></html>

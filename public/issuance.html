@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Asset Issuance</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="sidebar">
+  <h2>AIMS</h2>
+  <a href="dashboard.html">Dashboard</a>
+  <a href="profile.html">My Profile</a>
+  <a href="assets.html">Assets</a>
+  <a href="users.html">Users</a>
+  <a href="departments.html">Departments</a>
+  <a href="issuance.html">Issuance</a>
+  <a href="returns.html">Returns</a>
+  <a href="maintenance.html">Maintenance</a>
+  <a href="reports.html">Reports</a>
+  <a href="audit.html">Audit Trail</a>
+  <div class="user-info" id="currentUserInfo"></div>
+  <button onclick="logout()">Logout</button>
+</div>
+<div class="main-content"><h1>Asset Issuance</h1><div id="messageBox" class="message"></div>
+  <div class="form-box" id="issuanceForm"><div class="form-grid"><select id="issueAsset"></select><select id="issueUser"></select><input type="date" id="issueDate"><select id="issueRecordType"><option>PAR</option><option>ICS</option></select><select id="issueStatus"><option>Approved</option><option>Pending</option></select><button onclick="addIssuance()">Issue Asset</button></div></div>
+  <table><thead><tr><th>Asset</th><th>Issued To</th><th>Date</th><th>Record</th><th>Status</th><th class="issuance-action-header">Action</th></tr></thead><tbody id="issuanceTable"></tbody></table>
+</div><script src="app.js"></script></body></html>

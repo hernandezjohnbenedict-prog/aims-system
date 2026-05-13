@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Audit Trail</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="sidebar">
+  <h2>AIMS</h2>
+  <a href="dashboard.html">Dashboard</a>
+  <a href="profile.html">My Profile</a>
+  <a href="assets.html">Assets</a>
+  <a href="users.html">Users</a>
+  <a href="departments.html">Departments</a>
+  <a href="issuance.html">Issuance</a>
+  <a href="returns.html">Returns</a>
+  <a href="maintenance.html">Maintenance</a>
+  <a href="reports.html">Reports</a>
+  <a href="audit.html">Audit Trail</a>
+  <div class="user-info" id="currentUserInfo"></div>
+  <button onclick="logout()">Logout</button>
+</div>
+<div class="main-content"><h1>Audit Trail</h1><div id="messageBox" class="message"></div><table><thead><tr><th>Date/Time</th><th>User</th><th>Role</th><th>Module</th><th>Action</th></tr></thead><tbody id="auditTable"></tbody></table></div><script src="app.js"></script></body></html>

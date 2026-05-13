@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Asset Management</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="sidebar">
+  <h2>AIMS</h2>
+  <a href="dashboard.html">Dashboard</a>
+  <a href="profile.html">My Profile</a>
+  <a href="assets.html">Assets</a>
+  <a href="users.html">Users</a>
+  <a href="departments.html">Departments</a>
+  <a href="issuance.html">Issuance</a>
+  <a href="returns.html">Returns</a>
+  <a href="maintenance.html">Maintenance</a>
+  <a href="reports.html">Reports</a>
+  <a href="audit.html">Audit Trail</a>
+  <div class="user-info" id="currentUserInfo"></div>
+  <button onclick="logout()">Logout</button>
+</div>
+<div class="main-content"><h1>Asset Management</h1><div id="messageBox" class="message"></div>
+  <div class="form-box asset-form admin-only"><div class="form-grid"><input type="text" id="assetName" placeholder="Asset Name"><input type="text" id="assetCategory" placeholder="Category"><input type="text" id="assetSerial" placeholder="Serial / Property No."><select id="assetDepartment"></select><select id="assetStatus"><option>Available</option><option>Issued</option><option>Maintenance</option><option>Retired</option></select><button onclick="addAsset()">Add Asset</button></div></div>
+  <div class="search-row"><input type="text" id="assetSearch" placeholder="Search asset/category/department"><select id="assetFilter"><option value="">All Status</option><option>Available</option><option>Issued</option><option>Maintenance</option><option>Retired</option></select><button onclick="loadAssets()">Search</button></div>
+  <table><thead><tr><th>Name</th><th>Category</th><th>Serial</th><th>Department</th><th>Status</th><th class="asset-action-header">Action</th></tr></thead><tbody id="assetTable"></tbody></table>
+</div><script src="app.js"></script></body></html>

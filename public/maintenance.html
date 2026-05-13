@@ -1,0 +1,20 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Maintenance</title><link rel="stylesheet" href="style.css"></head><body>
+<div class="sidebar">
+  <h2>AIMS</h2>
+  <a href="dashboard.html">Dashboard</a>
+  <a href="profile.html">My Profile</a>
+  <a href="assets.html">Assets</a>
+  <a href="users.html">Users</a>
+  <a href="departments.html">Departments</a>
+  <a href="issuance.html">Issuance</a>
+  <a href="returns.html">Returns</a>
+  <a href="maintenance.html">Maintenance</a>
+  <a href="reports.html">Reports</a>
+  <a href="audit.html">Audit Trail</a>
+  <div class="user-info" id="currentUserInfo"></div>
+  <button onclick="logout()">Logout</button>
+</div>
+<div class="main-content"><h1>Maintenance</h1><div id="messageBox" class="message"></div>
+  <div class="form-box"><div class="form-grid"><select id="maintenanceAsset"></select><input type="date" id="maintenanceDate"><select id="maintenanceStatus"><option>Scheduled</option><option>In Progress</option><option>Completed</option></select><input type="text" id="maintenanceNotes" placeholder="Notes"><button onclick="addMaintenance()">Add Maintenance</button></div></div>
+  <table><thead><tr><th>Asset</th><th>Schedule Date</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead><tbody id="maintenanceTable"></tbody></table>
+</div><script src="app.js"></script></body></html>
