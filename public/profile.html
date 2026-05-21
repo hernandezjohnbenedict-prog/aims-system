@@ -1,49 +1,125 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>My Profile</title><link rel="stylesheet" href="style.css"></head><body>
-<div class="sidebar">
-  <h2>AIMS</h2>
-  <a href="dashboard.html">Dashboard</a>
-  <a href="profile.html">My Profile</a>
-  <a href="assets.html">Assets</a>
-  <a href="users.html">Users</a>
-  <a href="departments.html">Departments</a>
-  <a href="issuance.html">Issuance</a>
-  <a href="returns.html">Returns</a>
-  <a href="maintenance.html">Maintenance</a>
-  <a href="reports.html">Reports</a>
-  <a href="audit.html">Audit Trail</a>
-  <div class="user-info" id="currentUserInfo"></div>
-  <button onclick="logout()">Logout</button>
-</div>
-<div class="main-content">
-  <h1>My Profile</h1>
-  <p>Admin and User accounts can change their own name and password here.</p>
-  <div id="messageBox" class="message"></div>
-
-  <div class="form-box" id="profileForm">
-    <h2>Account Information</h2>
-    <div class="form-grid">
-      <input type="text" id="profileName" placeholder="Full Name">
-      <input type="email" id="profileEmail" placeholder="Email" readonly>
-      <input type="text" id="profileRole" placeholder="Role" readonly>
-      <input type="text" id="profileDepartment" placeholder="Department">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="sidebar">
+    <h2>AIMS</h2>
+    <div class="nav-section">
+      <div class="nav-category">Main</div>
+      <a href="dashboard.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg> Dashboard</a>
+      <a href="profile.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> My Profile</a>
     </div>
-
-    <h2>Change Password</h2>
-    <p class="note">Leave the password fields blank if you only want to update your name or department.</p>
-    <div class="form-grid">
-      <div class="password-wrapper">
-        <input type="password" id="currentPassword" placeholder="Current Password">
-        <button type="button" class="toggle-password" onclick="togglePassword('currentPassword', this)">Show</button>
-      </div>
-      <div class="password-wrapper">
-        <input type="password" id="newPassword" placeholder="New Password">
-        <button type="button" class="toggle-password" onclick="togglePassword('newPassword', this)">Show</button>
-      </div>
-      <div class="password-wrapper">
-        <input type="password" id="confirmPassword" placeholder="Confirm New Password">
-        <button type="button" class="toggle-password" onclick="togglePassword('confirmPassword', this)">Show</button>
-      </div>
+    <div class="nav-section">
+      <div class="nav-category">Inventory</div>
+      <a href="assets.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg> Assets</a>
+      <a href="issuance.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg> Issuance</a>
+      <a href="returns.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg> Returns</a>
+      <a href="maintenance.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> Maintenance</a>
     </div>
-    <button onclick="updateProfile()">Save Changes</button>
+    <div class="nav-section admin-only">
+      <div class="nav-category">System</div>
+      <a href="users.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Users</a>
+      <a href="departments.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Departments</a>
+      <a href="reports.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> Reports</a>
+      <a href="audit.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Audit Trail</a>
+    </div>
+    <div class="user-info" id="currentUserInfo"></div>
+    <button onclick="logout()">Logout</button>
   </div>
-</div><script src="app.js"></script></body></html>
+
+  <div class="main-content">
+    <div class="page-header">
+      <h1>My Profile</h1>
+      <p class="page-subtitle">View your account details and update your password.</p>
+    </div>
+    <div class="badge level-badge" id="profileLevelBadge">Level 1 - Probationary</div>
+    <div id="messageBox" class="message"></div>
+
+    <div class="form-box" id="profileForm" style="border: none; padding: 0; background: transparent; box-shadow: none;">
+      <div class="page-layout">
+        <!-- Left Column: Account Information -->
+        <div class="table-section" style="background: var(--bg-surface); border: 1px solid var(--border-main); padding: 28px; border-radius: var(--radius-md); box-shadow: var(--shadow-sm);">
+          <h2 style="font-size: 18px; margin-bottom: 20px; border-bottom: 1px solid var(--border-main); padding-bottom: 12px;">Account Information</h2>
+          
+          <div class="form-group">
+            <label for="profileName">Full Name</label>
+            <input type="text" id="profileName" placeholder="Full Name">
+          </div>
+          
+          <div class="form-group">
+            <label for="profileEmail">Email Address (Read-only)</label>
+            <input type="email" id="profileEmail" placeholder="Email" readonly>
+          </div>
+          
+          <div class="form-group">
+            <label for="profileRole">System Role (Read-only)</label>
+            <input type="text" id="profileRole" placeholder="Role" readonly>
+          </div>
+          
+          <div class="form-group">
+            <label for="profileDepartment">Department</label>
+            <input type="text" id="profileDepartment" placeholder="Department">
+          </div>
+        </div>
+
+        <!-- Right Column: Change Password -->
+        <div class="form-section">
+          <div class="form-card">
+            <h2>Change Password</h2>
+            <p class="note" style="font-size: 12px; margin-bottom: 16px;">Leave password fields blank if only updating profile info.</p>
+            
+            <div class="form-group">
+              <label for="currentPassword">Current Password</label>
+              <div class="password-wrapper">
+                <input type="password" id="currentPassword" placeholder="Current Password">
+                <button type="button" class="toggle-password" onclick="togglePassword('currentPassword', this)">Show</button>
+              </div>
+            </div>
+            
+            <div class="form-group">
+              <label for="newPassword">New Password</label>
+              <div class="password-wrapper">
+                <input type="password" id="newPassword" placeholder="New Password">
+                <button type="button" class="toggle-password" onclick="togglePassword('newPassword', this)">Show</button>
+              </div>
+              <div id="passwordStrengthFeedback" style="font-size: 11px; margin-top: 6px; font-weight: 500; display: none;"></div>
+            </div>
+            
+            <div class="form-group">
+              <label for="confirmPassword">Confirm New Password</label>
+              <div class="password-wrapper">
+                <input type="password" id="confirmPassword" placeholder="Confirm New Password">
+                <button type="button" class="toggle-password" onclick="togglePassword('confirmPassword', this)">Show</button>
+              </div>
+            </div>
+            
+            <button onclick="updateProfile()">Save Changes</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="verifyModal" class="modal-overlay">
+    <div class="modal-box">
+      <h2>Two-Factor Verification</h2>
+      <p>A security verification code has been generated. For demonstration, your code is:</p>
+      <div id="demoCodeDisplay" class="demo-code"></div>
+      <p>Please enter the code to confirm your profile changes:</p>
+      <input type="text" id="verifyCode" placeholder="Enter 6-Digit Code" style="text-align: center; font-size: 18px; letter-spacing: 2px;">
+      <div class="modal-buttons">
+        <button style="background: #6b7280;" onclick="document.getElementById('verifyModal').style.display = 'none'">Cancel</button>
+        <button onclick="confirmProfileUpdate()">Confirm & Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="particles.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
