@@ -39,29 +39,39 @@
   </div>
 
   <div class="main-content">
-    <div class="page-header">
-      <h1>Dashboard</h1>
-      <p class="page-subtitle">Overview of your asset management system at a glance.</p>
+    <!-- Personalized Greeting -->
+    <div class="dashboard-greeting" id="dashboardGreeting">
+      <div class="greeting-text">
+        <h1 id="greetingMessage">Dashboard</h1>
+        <p class="page-subtitle">Overview of your asset management system at a glance.</p>
+      </div>
+      <div class="greeting-badge" id="greetingBadge">
+        <span class="role-badge" id="roleBadgeLabel">—</span>
+      </div>
     </div>
     <div id="messageBox" class="message"></div>
 
-    <!-- Stat Cards -->
-    <div class="cards">
-      <div class="card">
+    <!-- Stat Cards — role-aware -->
+    <div class="cards" id="dashboardCards">
+      <div class="card card-accent-blue" id="cardTotalAssets">
         <h3>Total Assets</h3>
         <p id="dashboardAssets">—</p>
       </div>
-      <div class="card">
+      <div class="card card-accent-green" id="cardAvailable">
+        <h3>Available</h3>
+        <p id="dashboardAvailable">—</p>
+      </div>
+      <div class="card card-accent-indigo" id="cardIssued">
         <h3>Issued Assets</h3>
         <p id="dashboardIssued">—</p>
       </div>
-      <div class="card">
+      <div class="card card-accent-amber" id="cardMaintenance">
         <h3>Under Maintenance</h3>
         <p id="dashboardMaintenance">—</p>
       </div>
-      <div class="card">
-        <h3>Registered Users</h3>
-        <p id="dashboardUsers">—</p>
+      <div class="card card-accent-red" id="cardPending" style="display:none;">
+        <h3>Pending Approvals</h3>
+        <p id="dashboardPending">—</p>
       </div>
     </div>
 
@@ -81,23 +91,48 @@
       </div>
     </div>
 
+    <!-- Recent Activity Table -->
+    <div class="activity-panel" id="activityPanel">
+      <h2>Recent Transactions</h2>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Asset</th>
+              <th>User</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="activityTable">
+            <tr><td colspan="5" style="text-align:center;padding:40px 20px;color:#8c8c8c;font-style:italic;">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <!-- Quick Actions -->
-    <div class="quick-actions">
+    <div class="quick-actions" id="quickActionsSection">
       <h2>Quick Actions</h2>
-      <div class="action-grid">
-        <a href="assets.html" class="action-item">
+      <div class="action-grid" id="quickActionGrid">
+        <a href="assets.html" class="action-item" id="qaAddAsset" data-min-level="5">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           Add Asset
         </a>
-        <a href="issuance.html" class="action-item">
+        <a href="issuance.html" class="action-item" id="qaIssueAsset">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
           Issue Asset
         </a>
-        <a href="returns.html" class="action-item">
+        <a href="returns.html" class="action-item" id="qaProcessReturn">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
           Process Return
         </a>
-        <a href="reports.html" class="action-item admin-only">
+        <a href="maintenance.html" class="action-item" id="qaScheduleMaintenance" data-min-level="3">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          Schedule Maintenance
+        </a>
+        <a href="reports.html" class="action-item" id="qaViewReports" data-min-level="4">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
           View Reports
         </a>
@@ -106,7 +141,10 @@
 
     <!-- Notifications -->
     <div class="notification-panel">
-      <h2>Recent Activity</h2>
+      <div class="notification-header">
+        <h2>Notifications</h2>
+        <button class="btn-view-all" id="btnViewAllNotifs" onclick="toggleAllNotifications()" style="display:none;">View All</button>
+      </div>
       <div id="notificationList" class="notification-list">
         <div class="empty-state">
           <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#ccc" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>

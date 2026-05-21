@@ -760,12 +760,12 @@ app.patch("/api/assets/:id/status", async (req, res) => {
   } catch (error) { res.status(500).json({ message: error.message }); }
 });
 
-// ISSUANCE - Admin sees/manages all; User can request and view own requests.
+// ISSUANCE - Supervisor+ sees all; User/Staff can request and view own requests.
 app.get("/api/issuance", async (req, res) => {
   try {
     if (!requireLevel(1)(req, res)) return;
     const user = getUserFromRequest(req);
-    const query = isAdmin(req) ? {} : { requesterEmail: user.email };
+    const query = getLevel(user.role) >= 3 ? {} : { requesterEmail: user.email };
     res.json(await db.collection(collections.issuance).find(query).sort({ createdAt: -1 }).toArray());
   } catch (error) { res.status(500).json({ message: error.message }); }
 });
@@ -827,12 +827,12 @@ app.delete("/api/issuance/:id", async (req, res) => {
   } catch (error) { res.status(500).json({ message: error.message }); }
 });
 
-// RETURNS - Admin sees all; User can submit and view own returns.
+// RETURNS - Supervisor+ sees all; User/Staff can submit and view own returns.
 app.get("/api/returns", async (req, res) => {
   try {
     if (!requireLevel(1)(req, res)) return;
     const user = getUserFromRequest(req);
-    const query = isAdmin(req) ? {} : { requesterEmail: user.email };
+    const query = getLevel(user.role) >= 3 ? {} : { requesterEmail: user.email };
     res.json(await db.collection(collections.returns).find(query).sort({ createdAt: -1 }).toArray());
   } catch (error) { res.status(500).json({ message: error.message }); }
 });
@@ -1196,8 +1196,9 @@ app.get("/api/dashboard", async (req, res) => {
   try {
     if (!requireLevel(1)(req, res)) return;
     const user = getUserFromRequest(req);
-    const userFilter = isAdmin(req) ? {} : { requesterEmail: user.email };
     const userLevel = getLevel(user.role);
+    const isSupervisorPlus = userLevel >= 3;
+    const userFilter = { requesterEmail: user.email };
     const allowedRoles = Object.keys(ROLE_LEVELS).filter(r => getLevel(r) <= userLevel);
     const notesFilter = {
       $or: [
@@ -1206,16 +1207,85 @@ app.get("/api/dashboard", async (req, res) => {
         { targetEmail: { $in: [null, ""] }, minRole: { $in: [null, ""] } }
       ]
     };
-    const [totalUsers, totalDepartments, totalAssets, issuedAssets, maintenanceCount, returnCount, notifications] = await Promise.all([
-      isAdmin(req) ? db.collection(collections.users).countDocuments() : Promise.resolve(0),
-      isAdmin(req) ? db.collection(collections.departments).countDocuments() : Promise.resolve(0),
-      db.collection(collections.assets).countDocuments(),
-      isAdmin(req) ? db.collection(collections.assets).countDocuments({ status: "Issued" }) : db.collection(collections.issuance).countDocuments(userFilter),
-      isAdmin(req) ? db.collection(collections.maintenance).countDocuments() : Promise.resolve(0),
-      db.collection(collections.returns).countDocuments(userFilter),
-      db.collection(collections.notifications).find(notesFilter).sort({ createdAt: -1 }).limit(5).toArray()
+
+    // Time-based greeting
+    const hour = new Date().getHours();
+    let greeting = "Good evening";
+    if (hour < 12) greeting = "Good morning";
+    else if (hour < 17) greeting = "Good afternoon";
+
+    const queries = [
+      db.collection(collections.assets).countDocuments(),                             // 0: totalAssets
+      db.collection(collections.assets).countDocuments({ status: "Available" }),      // 1: availableAssets
+      db.collection(collections.assets).countDocuments({ status: "Issued" }),         // 2: issuedAssets (system-wide)
+      db.collection(collections.assets).countDocuments({ status: "Maintenance" }),    // 3: maintenanceCount
+      db.collection(collections.notifications).find(notesFilter).sort({ createdAt: -1 }).limit(20).toArray(), // 4: notifications
+      db.collection(collections.issuance).countDocuments(userFilter),                 // 5: myIssuance
+      db.collection(collections.returns).countDocuments(userFilter),                  // 6: myReturns
+    ];
+
+    // Supervisor+ gets pending approval counts and user/dept counts
+    if (isSupervisorPlus) {
+      queries.push(
+        db.collection(collections.issuance).countDocuments({ status: "Pending" }),     // 7: pendingIssuance
+        db.collection(collections.returns).countDocuments({ status: "Pending" }),      // 8: pendingReturns
+        db.collection(collections.users).countDocuments(),                             // 9: totalUsers
+        db.collection(collections.departments).countDocuments()                        // 10: totalDepartments
+      );
+    }
+
+    const results = await Promise.all(queries);
+
+    const response = {
+      greeting: `${greeting}, ${user.name}`,
+      role: user.role,
+      roleLevel: userLevel,
+      totalAssets: results[0],
+      availableAssets: results[1],
+      issuedAssets: results[2],
+      maintenanceCount: results[3],
+      notifications: results[4],
+      myIssuance: results[5],
+      myReturns: results[6],
+    };
+
+    if (isSupervisorPlus) {
+      response.pendingIssuance = results[7];
+      response.pendingReturns = results[8];
+      response.totalUsers = results[9];
+      response.totalDepartments = results[10];
+      response.pendingTotal = results[7] + results[8];
+    }
+
+    res.json(response);
+  } catch (error) { res.status(500).json({ message: error.message }); }
+});
+
+// Recent activity feed for dashboard (latest transactions across modules)
+app.get("/api/dashboard/activity", async (req, res) => {
+  try {
+    if (!requireLevel(1)(req, res)) return;
+    const user = getUserFromRequest(req);
+    const userLevel = getLevel(user.role);
+    const isSupervisorPlus = userLevel >= 3;
+    const userFilter = isSupervisorPlus ? {} : { requesterEmail: user.email };
+
+    const [recentIssuance, recentReturns, recentMaintenance] = await Promise.all([
+      db.collection(collections.issuance).find(userFilter).sort({ createdAt: -1 }).limit(5).toArray(),
+      db.collection(collections.returns).find(userFilter).sort({ createdAt: -1 }).limit(5).toArray(),
+      isSupervisorPlus
+        ? db.collection(collections.maintenance).find().sort({ createdAt: -1 }).limit(5).toArray()
+        : Promise.resolve([])
     ]);
-    res.json({ totalUsers, totalDepartments, totalAssets, issuedAssets, maintenanceCount, returnCount, notifications, role: user.role });
+
+    // Merge, tag, and sort
+    const activity = [
+      ...recentIssuance.map(r => ({ ...r, _type: "Issuance" })),
+      ...recentReturns.map(r => ({ ...r, _type: "Return" })),
+      ...recentMaintenance.map(r => ({ ...r, _type: "Maintenance" }))
+    ].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 8);
+
+    res.json(activity);
   } catch (error) { res.status(500).json({ message: error.message }); }
 });
 app.get("/api/reports/data", async (req, res) => {

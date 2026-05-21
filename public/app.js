@@ -4,6 +4,8 @@ function $(id) { return document.getElementById(id); }
 function currentUser() { return JSON.parse(localStorage.getItem("aimsUser") || "null"); }
 function role() { return currentUser()?.role === "Admin" ? "Admin" : "User"; }
 function isAdmin() { return role() === "Admin"; }
+function canManage() { return getRoleLevel(currentUser()?.role) >= 4; }
+function isSupervisor() { return getRoleLevel(currentUser()?.role) >= 3; }
 function getRoleLevel(r) {
   const map = { "User": 1, "Staff": 2, "Supervisor": 3, "Manager": 4, "Admin": 5 };
   return map[r] || 1;
@@ -114,6 +116,12 @@ function applyRoleAccess() {
   } else {
     document.querySelectorAll(".admin-only").forEach(el => el.style.display = "");
   }
+
+  // Filter Quick Action items by data-min-level attribute
+  document.querySelectorAll('#quickActionGrid .action-item[data-min-level]').forEach(el => {
+    const minLevel = parseInt(el.dataset.minLevel, 10);
+    el.style.display = level >= minLevel ? '' : 'none';
+  });
 }
 function togglePassword(inputId, button) {
   const input = $(inputId);
@@ -889,18 +897,50 @@ async function saveMaintenanceUpdate() {
   }
 }
 
+// Track chart instances to prevent memory leaks
+let statusChartInstance = null;
+let deptChartInstance = null;
+
 async function loadDashboard() {
   if (!$('dashboardAssets')) return;
   const d = await request("/dashboard");
+  const level = d.roleLevel || getRoleLevel(d.role);
+  const isSuperPlus = level >= 3;
+
+  // Personalized greeting
+  if ($('greetingMessage')) $('greetingMessage').textContent = d.greeting || 'Dashboard';
+  if ($('roleBadgeLabel')) {
+    const roleClass = `role-${(d.role || 'user').toLowerCase()}`;
+    $('roleBadgeLabel').className = `role-badge ${roleClass}`;
+    $('roleBadgeLabel').textContent = getRoleLevelDisplay(d.role);
+  }
+
+  // Stat cards — always visible
   $('dashboardAssets').textContent = d.totalAssets;
-  $('dashboardIssued').textContent = d.issuedAssets;
-  $('dashboardMaintenance').textContent = d.maintenanceCount;
-  $('dashboardUsers').textContent = d.totalUsers;
-  if (!isAdmin()) {
-    document.querySelector("#dashboardUsers")?.closest(".card")?.querySelector("h3") && (document.querySelector("#dashboardUsers").closest(".card").querySelector("h3").textContent = "My Returns");
-    $('dashboardUsers').textContent = d.returnCount;
-    document.querySelector("#dashboardIssued")?.closest(".card")?.querySelector("h3") && (document.querySelector("#dashboardIssued").closest(".card").querySelector("h3").textContent = "My Requests");
-    document.querySelector("#dashboardMaintenance")?.closest(".card")?.style.setProperty("display", "none");
+  if ($('dashboardAvailable')) $('dashboardAvailable').textContent = d.availableAssets;
+
+  // Issued card: Supervisor+ sees system-wide, User/Staff sees own requests
+  if (isSuperPlus) {
+    $('dashboardIssued').textContent = d.issuedAssets;
+  } else {
+    const issuedH3 = $("cardIssued")?.querySelector("h3");
+    if (issuedH3) issuedH3.textContent = "My Requests";
+    $('dashboardIssued').textContent = d.myIssuance;
+  }
+
+  // Maintenance card: Supervisor+ sees maintenance count, User/Staff sees own returns
+  if (isSuperPlus) {
+    $('dashboardMaintenance').textContent = d.maintenanceCount;
+  } else {
+    const maintH3 = $("cardMaintenance")?.querySelector("h3");
+    if (maintH3) maintH3.textContent = "My Returns";
+    $('dashboardMaintenance').textContent = d.myReturns;
+  }
+
+  // Pending approvals card: only visible for Supervisor+
+  if (isSuperPlus && $("cardPending")) {
+    $("cardPending").style.display = '';
+    $('dashboardPending').textContent = d.pendingTotal || 0;
   }
 
   // Notifications
@@ -915,6 +955,12 @@ async function loadDashboard() {
         </div>`;
       }).join('');
 
+      // Show View All button if more than 5 notifications
+      if (d.notifications.length > 5) {
+        $('notificationList').classList.add('collapsed');
+        if ($('btnViewAllNotifs')) $('btnViewAllNotifs').style.display = '';
+      }
+
       // Toast unread notifications and mark them as read
       const unread = d.notifications.filter(n => !n.read);
       unread.forEach(n => {
@@ -924,18 +970,47 @@ async function loadDashboard() {
     } else {
       $('notificationList').innerHTML = `<div class="empty-state">
         <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="#ccc" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-        <p>No recent activity to show.</p>
+        <p>No notifications to show.</p>
       </div>`;
     }
   }
 
-  // Charts
+  // Charts — destroy previous instances to prevent memory leaks
   if ($('statusChart')) {
     try {
       const charts = await request("/dashboard/charts");
-      renderStatusChart(charts.statusDistribution);
-      renderDeptChart(charts.departmentAssets);
+      if (statusChartInstance) { statusChartInstance.destroy(); statusChartInstance = null; }
+      if (deptChartInstance) { deptChartInstance.destroy(); deptChartInstance = null; }
+      statusChartInstance = renderStatusChart(charts.statusDistribution);
+      deptChartInstance = renderDeptChart(charts.departmentAssets);
     } catch (e) { console.warn("Charts failed:", e); }
+  }
+
+  // Recent Activity table
+  if ($('activityTable')) {
+    try {
+      const activity = await request("/dashboard/activity");
+      if (activity.length > 0) {
+        $('activityTable').innerHTML = activity.map(a => {
+          const typeClass = `type-${(a._type || '').toLowerCase()}`;
+          const userName = a.requesterName || a.issuedTo || a.returnedBy || a.technician || '—';
+          const assetName = a.assetName || '—';
+          const date = a.createdAt ? timeAgo(a.createdAt) : '—';
+          return `<tr>
+            <td><span class="type-badge ${typeClass}">${escapeHtml(a._type)}</span></td>
+            <td>${escapeHtml(assetName)}</td>
+            <td>${escapeHtml(userName)}</td>
+            <td>${statusBadge(a.status)}</td>
+            <td style="color:var(--text-muted);font-size:12px;">${date}</td>
+          </tr>`;
+        }).join('');
+      } else {
+        $('activityTable').innerHTML = emptyRow(5, 'No recent transactions.');
+      }
+    } catch (e) {
+      $('activityTable').innerHTML = emptyRow(5, 'Unable to load activity.');
+      console.warn("Activity load failed:", e);
+    }
   }
 }
 
@@ -960,6 +1035,20 @@ async function dismissNotification(id, event) {
     }
   } catch (e) {
     showMessage(e.message, true);
+  }
+}
+
+function toggleAllNotifications() {
+  const list = $('notificationList');
+  const btn = $('btnViewAllNotifs');
+  if (!list || !btn) return;
+  const isCollapsed = list.classList.contains('collapsed');
+  if (isCollapsed) {
+    list.classList.remove('collapsed');
+    btn.textContent = 'Show Less';
+  } else {
+    list.classList.add('collapsed');
+    btn.textContent = 'View All';
   }
 }
 
@@ -1010,9 +1099,9 @@ const CHART_COLORS = {
 const DEPT_COLORS = ['#2563eb', '#7c3aed', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#6366f1', '#f43f5e'];
 
 function renderStatusChart(data) {
-  if (!data || !data.length) return;
+  if (!data || !data.length) return null;
   const ctx = $('statusChart').getContext('2d');
-  new Chart(ctx, {
+  return new Chart(ctx, {
     type: 'doughnut',
     data: {
       labels: data.map(d => d.status),
@@ -1035,9 +1124,9 @@ function renderStatusChart(data) {
 }
 
 function renderDeptChart(data) {
-  if (!data || !data.length) return;
+  if (!data || !data.length) return null;
   const ctx = $('deptChart').getContext('2d');
-  new Chart(ctx, {
+  return new Chart(ctx, {
     type: 'bar',
     data: {
       labels: data.map(d => d.department),
